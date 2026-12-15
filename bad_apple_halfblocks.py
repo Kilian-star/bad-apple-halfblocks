@@ -88,8 +88,8 @@ pygame.mixer.init()
 
 RES_MODES = [("250", 250, 94), ("500", 500, 188), ("1000", 1000, 375), ("2000", 2000, 750), ("4000", 4000, 1500), ("8000", 8000, 3000)]
 res_idx, res_buttons = 4, []
-adv_btn_rect = load_btn_rect = color_btn_rect = grid_btn_rect = copy_btn_rect = pygame.Rect(0,0,0,0)
-show_advanced = true_color = show_grid = False
+adv_btn_rect = load_btn_rect = color_btn_rect = copy_btn_rect = pygame.Rect(0,0,0,0)
+show_advanced = true_color = False
 copy_feedback_until = 0.0
 
 THEMES = [
@@ -172,7 +172,6 @@ while running:
                     chosen = pick_video_file()
                     if chosen: reload_video(chosen)
             elif show_advanced and color_btn_rect.collidepoint(event.pos): true_color, force_redraw = not true_color, True
-            elif show_advanced and grid_btn_rect.collidepoint(event.pos): show_grid, force_redraw = not show_grid, True
             elif show_advanced and copy_btn_rect.collidepoint(event.pos) and last_cv_frame is not None:
                 if copy_to_clipboard(export_current_unicode(last_cv_frame)): copy_feedback_until = time.time() + 1.5
 
@@ -215,22 +214,6 @@ while running:
         if true_color:
             hc, hr = min(COLS, 250), min(ROWS, 94)
             rgb_small = (cv2.cvtColor(cv2.resize(last_cv_frame, (hc, hr * 2), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB) // 32) * 32
-        if show_grid:
-            s = [18, 12, 8, 5, 3, 0][res_idx]
-            if s > 0:
-                if gpu_tex.get_bitsize() == 8: gpu_tex = gpu_tex.convert(24)
-                arr = pygame.surfarray.pixels3d(gpu_tex)
-                arr[::s, :, :] = (arr[::s, :, :].astype(np.uint16) * 120 // 255).astype(np.uint8)
-                arr[:, ::s, :] = (arr[:, ::s, :].astype(np.uint16) * 120 // 255).astype(np.uint8)
-                del arr
-        if show_grid:
-            s = [18, 12, 8, 5, 3, 0][res_idx]
-            if s > 0:
-                if gpu_tex.get_bitsize() == 8: gpu_tex = gpu_tex.convert(24)
-                arr = pygame.surfarray.pixels3d(gpu_tex)
-                arr[::s, :, :] = (arr[::s, :, :].astype(np.uint16) * 120 // 255).astype(np.uint8)
-                arr[:, ::s, :] = (arr[:, ::s, :].astype(np.uint16) * 120 // 255).astype(np.uint8)
-                del arr
         orig_surf = pygame.surfarray.make_surface(cv2.resize(cv2.cvtColor(last_cv_frame, cv2.COLOR_BGR2RGB), (orig_w, orig_h)).swapaxes(0, 1))
 
     frames_rendered += 1
@@ -292,7 +275,6 @@ while running:
         elif i == 11 and show_advanced:
             w_sub = (orig_w - 26) // 4
             rects = [pygame.Rect(side_x + 10 + k * (w_sub + 2), y_row, w_sub, bh) for k in range(4)]
-            load_btn_rect, color_btn_rect, grid_btn_rect, copy_btn_rect = rects
             copied = time.time() < copy_feedback_until
             items = [("Bad Apple" if is_custom else "Video+Ton", is_custom), ("Farbe", true_color), ("Trennung", show_grid), ("Kopiert" if copied else "Copy", copied)]
             for rect_k, (lbl, act) in zip(rects, items):

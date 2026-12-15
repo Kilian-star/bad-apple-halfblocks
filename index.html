@@ -48,9 +48,9 @@ footer a{color:var(--acc);text-decoration:none}
     </div>
     <div id="preview-box">Bereit — Demo starten</div>
     <details class="adv">
-      <summary>Erweitert (Eigenes Video mit Ton &amp; Farbe)</summary>
+      <summary>Erweitert</summary>
       <div class="btn-row" style="margin-top:.75rem">
-        <label class="btn sec" style="cursor:pointer">Videodatei + Ton laden<input type="file" accept="video/*" hidden onchange="loadVideo(event)"></label>
+        <label class="btn sec" style="cursor:pointer">Video + Ton laden<input type="file" accept="video/*" hidden onchange="loadVideo(event)"></label>
         <button class="btn sec" id="color-toggle" onclick="toggleColor()">Farbmodus: AUS</button>
         <button class="btn sec" id="mute-toggle" onclick="toggleMute()">Ton: AN</button>
       </div>
@@ -100,6 +100,4 @@ function renderLoop(){
   }
   requestAnimationFrame(renderLoop);
 }
-</script>
-</body>
-</html>
+</script></body></html>
