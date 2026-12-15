@@ -83,6 +83,7 @@ VIDEO_PATH, AUDIO_PATH, is_custom = prepare_media(CACHE_DIR, sys.argv[1] if len(
 cap = cv2.VideoCapture(VIDEO_PATH)
 fps, total_frames = cap.get(cv2.CAP_PROP_FPS) or 30.0, int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
 
+if os.environ.get("XDG_SESSION_TYPE") == "wayland": os.environ.setdefault("SDL_VIDEODRIVER", "x11")
 pygame.init()
 pygame.mixer.init()
 
@@ -182,6 +183,7 @@ VIDEO_PATH, AUDIO_PATH, is_custom = prepare_media(CACHE_DIR, sys.argv[1] if len(
 cap = cv2.VideoCapture(VIDEO_PATH)
 fps, total_frames = cap.get(cv2.CAP_PROP_FPS) or 30.0, int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
 
+if os.environ.get("XDG_SESSION_TYPE") == "wayland": os.environ.setdefault("SDL_VIDEODRIVER", "x11")
 pygame.init()
 pygame.mixer.init()
 
