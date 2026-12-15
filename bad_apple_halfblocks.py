@@ -10,10 +10,8 @@
 # ///
 import os, sys, platform, subprocess, base64, time
 import cv2, numpy as np, pygame
-from pygame._sdl2.video import Window, Renderer, Texture
-
 cv2.setNumThreads(8)
-cv2.ocl.setUseOpenCL(True)
+cv2.ocl.setUseOpenCL(False)
 
 def get_cache_dir():
     if os.path.exists("bad_apple.mp4") and os.path.exists("bad_apple_audio.ogg"):
@@ -82,9 +80,8 @@ theme_idx, inverted, paused = 0, False, False
 
 WIN_W, WIN_H = 1440, 840
 fullscreen = False
-window = Window("Bad Apple!! - GPU Hardware Accelerated Half-Block Studio", size=(WIN_W, WIN_H), resizable=True)
-renderer = Renderer(window, vsync=False)
-screen = pygame.Surface((WIN_W, WIN_H))
+screen = pygame.display.set_mode((WIN_W, WIN_H), pygame.RESIZABLE)
+pygame.display.set_caption("Bad Apple!! - 8-Core CPU Half-Block Studio")
 
 os_name, arch = get_os_name(), platform.machine()
 pygame.mixer.music.load(AUDIO_PATH)
@@ -98,25 +95,20 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        elif event.type == pygame.WINDOWRESIZED and not fullscreen:
-            WIN_W, WIN_H = max(800, event.x), max(500, event.y)
-            screen = pygame.Surface((WIN_W, WIN_H))
+        elif event.type == pygame.VIDEORESIZE and not fullscreen:
+            WIN_W, WIN_H = max(800, event.w), max(500, event.h)
+            screen = pygame.display.set_mode((WIN_W, WIN_H), pygame.RESIZABLE)
             force_redraw = True
         elif event.type == pygame.KEYDOWN:
             if event.key in (pygame.K_f, pygame.K_F11):
                 fullscreen = not fullscreen
-                window.set_fullscreen(fullscreen)
-                if not fullscreen:
-                    window.size = (1440, 840)
-                WIN_W, WIN_H = window.size
-                screen = pygame.Surface((WIN_W, WIN_H))
+                screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN) if fullscreen else pygame.display.set_mode((1440, 840), pygame.RESIZABLE)
+                WIN_W, WIN_H = screen.get_size()
                 force_redraw = True
             elif event.key == pygame.K_ESCAPE and fullscreen:
                 fullscreen = False
-                window.set_fullscreen(False)
-                window.size = (1440, 840)
-                WIN_W, WIN_H = window.size
-                screen = pygame.Surface((WIN_W, WIN_H))
+                WIN_W, WIN_H = 1440, 840
+                screen = pygame.display.set_mode((WIN_W, WIN_H), pygame.RESIZABLE)
                 force_redraw = True
             elif event.key == pygame.K_SPACE:
                 paused = not paused
@@ -197,10 +189,12 @@ while running:
         _, binary = cv2.threshold(small, 127, 1, cv2.THRESH_BINARY)
         active_cells = int(cv2.countNonZero(binary)) // 2
 
-        hb_surf = pygame.Surface((SUB_W, SUB_H), depth=8)
+        # Erst in OpenCV (8-Core C++ AVX2) auf exakte Fenstergröße skalieren -> spart 98% Pygame-Arbeit!
+        fitted = cv2.resize(binary, (view_w, view_h), interpolation=cv2.INTER_NEAREST)
+        hb_surf = pygame.Surface((view_w, view_h), depth=8)
         hb_surf.set_palette([bg_col, fg_col])
-        pygame.surfarray.pixels2d(hb_surf)[:] = binary.T
-        gpu_tex = Texture.from_surface(renderer, hb_surf)
+        pygame.surfarray.pixels2d(hb_surf)[:] = fitted.T
+        gpu_tex = hb_surf
 
         cv_rgb = cv2.cvtColor(last_cv_frame, cv2.COLOR_BGR2RGB)
         cv_resized = cv2.resize(cv_rgb, (orig_w, orig_h))
@@ -243,7 +237,7 @@ while running:
         (f"Theme:   {theme_name} {'(Inv)' if inverted else ''}", (235, 235, 240)),
         ("--- SYSTEM & GPU ---", accent_col),
         (f"OS:      {os_name[:22]} | {arch}", (235, 235, 240)),
-        (f"Hybrid:  8-Core AVX2 + GPU", (235, 235, 240)),
+        (f"CPU:     8-Core AVX2 Pure", (235, 235, 240)),
         (f"RAM:     {get_ram_mb()} MB", (235, 235, 240)),
         ("--- AUFLÖSUNG (Klick / 1-6) ---", accent_col),
         ("", (0, 0, 0)),
@@ -268,13 +262,9 @@ while running:
         elif text and y_row < panel_y + panel_h - 12:
             screen.blit(ui_font.render(text, True, col), (side_x + 10, y_row))
 
-    if need_video or globals().get("_ui_tex") is None:
-        globals()["_ui_tex"] = Texture.from_surface(renderer, screen)
-    renderer.clear()
-    globals()["_ui_tex"].draw(dstrect=(0, 0, WIN_W, WIN_H))
     if gpu_tex:
-        gpu_tex.draw(dstrect=(view_x, view_y, view_w, view_h))
-    renderer.present()
+        screen.blit(gpu_tex, (view_x, view_y))
+    pygame.display.flip()
     clock.tick(60)
 
 pygame.mixer.music.stop()
