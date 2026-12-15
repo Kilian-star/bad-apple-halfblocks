@@ -225,19 +225,16 @@ while running:
 
         # Unicode Half-Block Berechnung (Bit 0 = oben '▀', Bit 1 = unten '▄')
         gray = cv2.cvtColor(last_cv_frame, cv2.COLOR_BGR2GRAY)
-        small = cv2.resize(gray, (SUB_W, SUB_H), interpolation=cv2.INTER_AREA)
+        small = cv2.resize(gray, (SUB_W, SUB_H), interpolation=cv2.INTER_NEAREST)
         binary = (small > 127).astype(np.uint8)
 
         codes = binary[0::2, :] + (binary[1::2, :] * 2)  # Werte 0..3: ' ', '▀', '▄', '█'
         active_cells = int(np.count_nonzero(codes != 0))
 
         # Ultra-schnelles 2-Farben-Lookup (volle 30 FPS bei 2000x1500!)
-        lut = np.array([bg_col, fg_col], dtype=np.uint8)
-        rgb_img = np.empty((SUB_H, SUB_W, 3), dtype=np.uint8)
-        rgb_img[0::2, :] = lut[binary[0::2, :]]
-        rgb_img[1::2, :] = lut[binary[1::2, :]]
-
-        hb_surf = pygame.surfarray.make_surface(rgb_img.swapaxes(0, 1))
+        hb_surf = pygame.Surface((SUB_W, SUB_H), depth=8)
+        hb_surf.set_palette([bg_col, fg_col])
+        pygame.surfarray.pixels2d(hb_surf)[:] = binary.T
         hb_scaled = pygame.transform.scale(hb_surf, (view_w, view_h))
 
         orig_w = side_w
@@ -255,8 +252,11 @@ while running:
                 fps_timer = now
 
         screen.fill((14, 16, 20))
-        title_font = pygame.font.SysFont("monospace", max(14, WIN_H // 48), bold=True)
-        ui_font = pygame.font.SysFont("monospace", max(12, WIN_H // 58))
+        if globals().get("_lh") != WIN_H:
+            globals()["_lh"] = WIN_H
+            globals()["_tf"] = pygame.font.SysFont("monospace", max(14, WIN_H // 48), bold=True)
+            globals()["_uf"] = pygame.font.SysFont("monospace", max(12, WIN_H // 58))
+        title_font, ui_font = globals()["_tf"], globals()["_uf"]
 
         pygame.draw.rect(screen, (60, 65, 75), (view_x - 2, view_y - 2, view_w + 4, view_h + 4), 2)
         screen.blit(hb_scaled, (view_x, view_y))
