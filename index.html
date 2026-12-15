@@ -1,35 +1,43 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bad Apple!! — Unicode Half-Block Studio</title>
 <style>
-:root{--bg:#07090e;--glass:rgba(255,255,255,.045);--brd:rgba(255,255,255,.14);--acc:#00f5d4;--txt:#f1f5f9;--mut:#94a3b8;--code:rgba(4,6,10,.8)}
+:root{--bg:#06080d;--glass:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.02));--brd:rgba(255,255,255,.15);--acc:#00f5d4;--txt:#f8fafc;--mut:#94a3b8;--code:rgba(3,5,9,.85)}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;color:var(--txt);background:var(--bg);background-image:radial-gradient(circle at 12% 18%,rgba(0,245,212,.15),transparent 42%),radial-gradient(circle at 88% 82%,rgba(99,102,241,.18),transparent 46%);display:flex;justify-content:center;padding:2.5rem 1.25rem}
-.container{max-width:960px;width:100%;display:flex;flex-direction:column;gap:1.5rem}
+body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;color:var(--txt);background:var(--bg);background-image:radial-gradient(ellipse 65% 45% at 15% 10%,rgba(0,245,212,.16),transparent),radial-gradient(ellipse 60% 50% at 85% 90%,rgba(99,102,241,.2),transparent);display:flex;justify-content:center;padding:2.5rem 1.25rem 4rem}
+.container{max-width:980px;width:100%;display:flex;flex-direction:column;gap:1.5rem}
 header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
-.brand{font-family:monospace;font-size:.85rem;color:var(--acc);padding:.35rem .85rem;border-radius:99px;background:rgba(0,245,212,.1);border:1px solid rgba(0,245,212,.3)}
-.glass{background:var(--glass);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--brd);border-radius:22px;padding:1.8rem;box-shadow:0 24px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
-h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:800;letter-spacing:-.03em;margin:0 0 .6rem;background:linear-gradient(135deg,#fff 20%,#a5f3fc 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-h2{font-size:1.25rem;margin:0 0 .5rem}
-p{color:var(--mut);line-height:1.6;margin:0}
-.tabs{display:flex;gap:.5rem;margin:1.2rem 0;flex-wrap:wrap}
-.tab{background:rgba(255,255,255,.03);border:1px solid var(--brd);color:var(--mut);padding:.55rem 1.1rem;border-radius:10px;font-weight:600;cursor:pointer;transition:.18s}
-.tab:hover,.tab.active{background:rgba(0,245,212,.14);border-color:var(--acc);color:var(--txt)}
-.code-block{position:relative;background:var(--code);border:1px solid var(--brd);border-radius:14px;padding:1rem 5.5rem 1rem 1.15rem;margin-top:.75rem;font-family:monospace;font-size:.88rem;line-height:1.6;color:#e2e8f0;overflow-x:auto;white-space:pre}
-.copy-btn{position:absolute;top:.65rem;right:.65rem;background:rgba(255,255,255,.08);border:1px solid var(--brd);color:var(--txt);padding:.35rem .75rem;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer}
+.badge{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;letter-spacing:.05em;color:var(--acc);padding:.4rem .9rem;border-radius:99px;background:rgba(0,245,212,.09);border:1px solid rgba(0,245,212,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.glass{background:var(--glass);backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%);border:1px solid var(--brd);border-radius:24px;padding:2rem;box-shadow:0 28px 56px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22)}
+h1{font-size:clamp(2.1rem,5vw,3.25rem);font-weight:800;letter-spacing:-.035em;margin:0 0 .65rem;background:linear-gradient(135deg,#fff 25%,#99f6e4 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+h2{font-size:1.25rem;font-weight:700;margin:0 0 .45rem;letter-spacing:-.01em}
+p{color:var(--mut);line-height:1.65;margin:0}
+.tabs{display:flex;gap:.5rem;margin:1.25rem 0;flex-wrap:wrap}
+.tab{background:rgba(255,255,255,.03);border:1px solid var(--brd);color:var(--mut);padding:.55rem 1.15rem;border-radius:11px;font-weight:600;cursor:pointer;transition:.2s}
+.tab:hover,.tab.active{background:rgba(0,245,212,.14);border-color:var(--acc);color:var(--txt);box-shadow:0 0 20px rgba(0,245,212,.12)}
+.code-block{position:relative;background:var(--code);border:1px solid var(--brd);border-radius:14px;padding:1rem 5.5rem 1rem 1.2rem;margin-top:.75rem;font-family:ui-monospace,Menlo,monospace;font-size:.88rem;line-height:1.65;color:#e2e8f0;overflow-x:auto;white-space:pre;box-shadow:inset 0 2px 8px rgba(0,0,0,.4)}
+.copy-btn{position:absolute;top:.65rem;right:.65rem;background:rgba(255,255,255,.08);border:1px solid var(--brd);color:var(--txt);padding:.35rem .8rem;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;transition:.15s}
 .copy-btn:hover{background:var(--acc);color:#041511;border-color:var(--acc)}
-.btn-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.2rem;align-items:center}
-.btn{background:var(--acc);color:#041511;border:none;padding:.7rem 1.25rem;border-radius:11px;font-size:.9rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-.btn.sec{background:rgba(255,255,255,.07);color:var(--txt);border:1px solid var(--brd)}
-#preview-box{margin-top:1rem;background:#040609;color:#f8fafc;font-family:monospace;font-size:7px;line-height:7px;padding:12px;border-radius:14px;border:1px solid var(--brd);white-space:pre;overflow:hidden;text-align:center;min-height:240px;display:flex;align-items:center;justify-content:center}
-details.adv{margin-top:1rem;border-top:1px solid var(--brd);padding-top:.85rem}
-details.adv summary{cursor:pointer;color:var(--mut);font-size:.86rem;font-weight:600;user-select:none}
+.btn-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.25rem;align-items:center}
+.btn{background:var(--acc);color:#041511;border:none;padding:.72rem 1.3rem;border-radius:12px;font-size:.9rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;transition:.2s;box-shadow:0 8px 24px rgba(0,245,212,.22)}
+.btn.sec{background:rgba(255,255,255,.06);color:var(--txt);border:1px solid var(--brd);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.stage{margin-top:1.1rem;background:#030508;border:1px solid var(--brd);border-radius:16px;padding:1rem;aspect-ratio:4/3;max-height:460px;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 32px rgba(0,0,0,.85)}
+#preview-box{color:#f8fafc;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:8px;line-height:8px;letter-spacing:0;white-space:pre;text-align:center;user-select:none}
+details.adv{margin-top:1.1rem;border-top:1px solid var(--brd);padding-top:.9rem}
+details.adv summary{cursor:pointer;color:var(--mut);font-size:.86rem;font-weight:600;user-select:none;transition:.15s}
 details.adv summary:hover{color:var(--acc)}
-footer{text-align:center;color:var(--mut);font-size:.85rem}
-footer a{color:var(--acc);text-decoration:none}
+footer{display:flex;justify-content:center;align-items:center;gap:.5rem;color:var(--mut);font-size:.85rem;margin-top:.5rem}
+footer a{color:var(--acc);text-decoration:none;display:inline-flex;align-items:center;gap:.35rem}
 </style></head>
 <body><div class="container">
-  <header><span class="brand">UNICODE HALF-BLOCK ENGINE • 8-CORE SLICED AA</span><a class="btn sec" href="https://github.com/Kilian-star/bad-apple-halfblocks" target="_blank" rel="noopener">GitHub Repository</a></header>
-  <section class="glass"><h1>Bad Apple!! Half-Block Studio</h1><p>Echtzeit-Rendering des Kult-Videos in bis zu <b>8000×6000 Subpixeln</b> mit 8-stufiger Unicode-Kantenglättung (<code>░▒▓▀▄▆█</code>), paralleler 8-Kern-Verarbeitung und Audio-Sync.</p></section>
+  <header>
+    <span class="badge">UNICODE HALF-BLOCK ENGINE • 8-CORE SLICED AA</span>
+    <a class="btn sec" href="https://github.com/Kilian-star/bad-apple-halfblocks" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></svg>GitHub</a>
+  </header>
+  <section class="glass">
+    <h1>Bad Apple!! Half-Block Studio</h1>
+    <p>Echtzeit-Rendering des Kult-Videos in bis zu <b>8000×6000 Subpixeln</b> mit 8-stufiger Unicode-Kantenglättung (<code>░▒▓▀▄▆█</code>), paralleler 8-Kern-Verarbeitung und Audio-Synchronisation.</p>
+  </section>
   <section class="glass">
     <h2>Download &amp; Installation</h2>
     <div class="tabs"><button class="tab" id="tab-linux" onclick="selectOS('linux')">Linux / Bazzite</button><button class="tab" id="tab-mac" onclick="selectOS('mac')">macOS</button><button class="tab" id="tab-win" onclick="selectOS('win')">Windows</button></div>
@@ -43,10 +51,10 @@ footer a{color:var(--acc);text-decoration:none}
     <h2>Bad Apple!! Live-Vorschau</h2>
     <div class="btn-row" style="margin-top:.5rem">
       <button class="btn" onclick="startDemo()">Bad Apple!! Demo starten</button>
-      <span style="font-size:.88rem;color:var(--mut)">Spalten: <input type="range" id="cols-range" min="48" max="150" value="104" style="accent-color:var(--acc);vertical-align:middle"> <strong id="cols-val" style="color:var(--txt)">104</strong></span>
+      <span style="font-size:.88rem;color:var(--mut)">Spalten: <input type="range" id="cols-range" min="48" max="140" value="96" style="accent-color:var(--acc);vertical-align:middle"> <strong id="cols-val" style="color:var(--txt)">96</strong></span>
       <button class="btn sec" onclick="invertColors=!invertColors">Invertieren</button>
     </div>
-    <div id="preview-box">Bereit — Demo starten</div>
+    <div class="stage"><div id="preview-box">Bereit — Demo starten</div></div>
     <details class="adv">
       <summary>Erweitert</summary>
       <div class="btn-row" style="margin-top:.75rem">
@@ -57,7 +65,7 @@ footer a{color:var(--acc);text-decoration:none}
     </details>
     <video id="src-video" playsinline loop hidden></video><canvas id="work-canvas" hidden></canvas>
   </section>
-  <footer>Quellcode unter MIT-Lizenz auf <a href="https://github.com/Kilian-star/bad-apple-halfblocks" target="_blank" rel="noopener">GitHub</a>.</footer>
+  <footer><span>MIT License •</span><a href="https://github.com/Kilian-star/bad-apple-halfblocks" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></svg>Kilian-star/bad-apple-halfblocks</a></footer>
 </div>
 <script>
 const RAW="https://raw.githubusercontent.com/Kilian-star/bad-apple-halfblocks/main/bad_apple_halfblocks.py",REPO="https://github.com/Kilian-star/bad-apple-halfblocks",UV_SH="https://astral.sh/uv/install.sh",UV_PS="https://astral.sh/uv/install.ps1";
@@ -72,16 +80,18 @@ function copyBlock(id,btn){navigator.clipboard.writeText(document.getElementById
 function downloadScript(){const c=OS_CONFIG[currentOS],b=new Blob([c.script],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=c.filename;a.click()}
 const ua=navigator.userAgent.toLowerCase();selectOS(ua.includes("win")?"win":ua.includes("mac")?"mac":"linux");
 
-const previewBox=document.getElementById("preview-box"),canvas=document.getElementById("work-canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true}),video=document.getElementById("src-video"),colsRange=document.getElementById("cols-range"),colsVal=document.getElementById("cols-val");
+const previewBox=document.getElementById("preview-box"),stage=document.querySelector(".stage"),canvas=document.getElementById("work-canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true}),video=document.getElementById("src-video"),colsRange=document.getElementById("cols-range"),colsVal=document.getElementById("cols-val");
 let mode=null,invertColors=false,useColor=false,startTime=0;
-colsRange.oninput=()=>{colsVal.textContent=colsRange.value};
+function fitFont(){const cols=parseInt(colsRange.value,10),px=Math.max(4,Math.floor((stage.clientWidth-24)/(cols*0.62)));previewBox.style.fontSize=px+"px";previewBox.style.lineHeight=px+"px"}
+colsRange.oninput=()=>{colsVal.textContent=colsRange.value;fitFont()};
+window.onresize=fitFont;
 function toggleColor(){useColor=!useColor;document.getElementById("color-toggle").textContent=useColor?"Farbmodus: AN":"Farbmodus: AUS"}
 function toggleMute(){video.muted=!video.muted;document.getElementById("mute-toggle").textContent=video.muted?"Ton: AUS":"Ton: AN"}
-function startDemo(){video.pause();mode="demo";startTime=performance.now();renderLoop()}
-function loadVideo(e){const f=e.target.files[0];if(!f)return;video.src=URL.createObjectURL(f);video.muted=false;video.play();mode="video";renderLoop()}
+function startDemo(){video.pause();mode="demo";startTime=performance.now();fitFont();renderLoop()}
+function loadVideo(e){const f=e.target.files[0];if(!f)return;video.src=URL.createObjectURL(f);video.muted=false;video.play();mode="video";fitFont();renderLoop()}
 function renderLoop(){
   if(!mode)return;
-  const cols=parseInt(colsRange.value,10),rows=Math.floor(cols*0.375);
+  const cols=parseInt(colsRange.value,10),rows=Math.floor(cols*0.42);
   canvas.width=cols;canvas.height=rows;
   if(mode==="demo"){
     const t=(performance.now()-startTime)*0.0025;
