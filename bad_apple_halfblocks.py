@@ -215,31 +215,22 @@ while running:
         if true_color:
             hc, hr = min(COLS, 250), min(ROWS, 94)
             rgb_small = (cv2.cvtColor(cv2.resize(last_cv_frame, (hc, hr * 2), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB) // 32) * 32
-            if show_grid: rgb_small[1::2] = (rgb_small[1::2].astype(np.uint16) * 210 // 255).astype(np.uint8)
-            if inverted: rgb_small = 255 - rgb_small
-            gpu_tex = pygame.surfarray.make_surface(cv2.resize(rgb_small, (view_w, view_h), interpolation=cv2.INTER_NEAREST).swapaxes(0, 1))
-        else:
-            gray = cv2.cvtColor(last_cv_frame, cv2.COLOR_BGR2GRAY)
-            gh = gray.shape[0]
-            slices = [(gray[(k*gh)//8:((k+1)*gh)//8, :], SUB_W, ((k+1)*SUB_H)//8 - (k*SUB_H)//8) for k in range(8) if ((k+1)*SUB_H)//8 > (k*SUB_H)//8]
-            levels = np.vstack(list(cpu_pool.map(process_slice, slices)))
-            fitted = cv2.resize(levels, (view_w, view_h), interpolation=cv2.INTER_NEAREST)
-            hb_surf = pygame.Surface((view_w, view_h), depth=8)
-            hb_surf.set_palette([tuple(int(bg_col[i] + (s / 7.0) * (fg_col[i] - bg_col[i])) for i in range(3)) for s in range(8)])
-            pygame.surfarray.pixels2d(hb_surf)[:] = fitted.T
-            gpu_tex = hb_surf
-
         if show_grid:
-            gc, gr = min(COLS, 200), min(ROWS, 75)
-            sx, sy = max(3, view_w // gc), max(3, view_h // gr)
-            if gpu_tex.get_bitsize() == 8: gpu_tex = gpu_tex.convert(24)
-            if gpu_tex.get_bitsize() == 8: gpu_tex = gpu_tex.convert(24)
-            if gpu_tex.get_bitsize() == 8: gpu_tex = gpu_tex.convert(24)
-            arr = pygame.surfarray.pixels3d(gpu_tex)
-            arr[::sx, :, :] = (arr[::sx, :, :].astype(np.uint16) * 180 // 255).astype(np.uint8)
-            arr[:, ::sy, :] = (arr[:, ::sy, :].astype(np.uint16) * 180 // 255).astype(np.uint8)
-            del arr
-
+            s = [18, 12, 8, 5, 3, 0][res_idx]
+            if s > 0:
+                if gpu_tex.get_bitsize() == 8: gpu_tex = gpu_tex.convert(24)
+                arr = pygame.surfarray.pixels3d(gpu_tex)
+                arr[::s, :, :] = (arr[::s, :, :].astype(np.uint16) * 120 // 255).astype(np.uint8)
+                arr[:, ::s, :] = (arr[:, ::s, :].astype(np.uint16) * 120 // 255).astype(np.uint8)
+                del arr
+        if show_grid:
+            s = [18, 12, 8, 5, 3, 0][res_idx]
+            if s > 0:
+                if gpu_tex.get_bitsize() == 8: gpu_tex = gpu_tex.convert(24)
+                arr = pygame.surfarray.pixels3d(gpu_tex)
+                arr[::s, :, :] = (arr[::s, :, :].astype(np.uint16) * 120 // 255).astype(np.uint8)
+                arr[:, ::s, :] = (arr[:, ::s, :].astype(np.uint16) * 120 // 255).astype(np.uint8)
+                del arr
         orig_surf = pygame.surfarray.make_surface(cv2.resize(cv2.cvtColor(last_cv_frame, cv2.COLOR_BGR2RGB), (orig_w, orig_h)).swapaxes(0, 1))
 
     frames_rendered += 1
