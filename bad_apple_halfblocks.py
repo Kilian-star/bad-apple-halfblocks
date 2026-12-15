@@ -103,6 +103,9 @@ theme_idx, inverted, paused = 0, False, False
 WIN_W, WIN_H, fullscreen = 1440, 840, False
 screen = pygame.display.set_mode((WIN_W, WIN_H), pygame.RESIZABLE)
 pygame.display.set_caption("Bad Apple!! - 8-Core Unicode Half-Block Studio")
+screen.fill((14, 16, 20))
+pygame.display.flip()
+pygame.event.pump()
 
 os_name, arch = get_os_name(), platform.machine()
 has_audio = bool(AUDIO_PATH and os.path.exists(AUDIO_PATH))
@@ -199,6 +202,9 @@ theme_idx, inverted, paused = 0, False, False
 WIN_W, WIN_H, fullscreen = 1440, 840, False
 screen = pygame.display.set_mode((WIN_W, WIN_H), pygame.RESIZABLE)
 pygame.display.set_caption("Bad Apple!! - 8-Core Unicode Half-Block Studio")
+screen.fill((14, 16, 20))
+pygame.display.flip()
+pygame.event.pump()
 
 os_name, arch = get_os_name(), platform.machine()
 has_audio = bool(AUDIO_PATH and os.path.exists(AUDIO_PATH))
