@@ -10,6 +10,9 @@
 # ///
 import os, sys, platform, subprocess, base64, time
 import cv2, numpy as np, pygame
+from pygame._sdl2.video import Window, Renderer, Texture
+
+cv2.ocl.setUseOpenCL(True)
 
 def get_cache_dir():
     if os.path.exists("bad_apple.mp4") and os.path.exists("bad_apple_audio.ogg"):
@@ -63,7 +66,7 @@ total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
 pygame.init()
 pygame.mixer.init()
 
-RES_MODES = [("250x188", 250, 94), ("500x376", 500, 188), ("1000x750", 1000, 375), ("1500x1124", 1500, 562), ("2000x1500", 2000, 750)]
+RES_MODES = [("250", 250, 94), ("500", 500, 188), ("1000", 1000, 375), ("2000", 2000, 750), ("4000", 4000, 1500), ("8000", 8000, 3000)]
 res_idx = 4
 res_buttons = []
 
@@ -74,41 +77,45 @@ THEMES = [
     ("Amber Terminal", (255, 185, 40), (20, 12, 4), (255, 185, 40)),
     ("Synthwave Pink", (255, 70, 210), (18, 6, 22), (255, 70, 210)),
 ]
-theme_idx = 0
-inverted = False
-paused = False
+theme_idx, inverted, paused = 0, False, False
 
 WIN_W, WIN_H = 1440, 840
 fullscreen = False
-screen = pygame.display.set_mode((WIN_W, WIN_H), pygame.RESIZABLE)
-pygame.display.set_caption("Bad Apple!! - 60 FPS Unicode Half-Block Studio")
+window = Window("Bad Apple!! - GPU Hardware Accelerated Half-Block Studio", size=(WIN_W, WIN_H), resizable=True)
+renderer = Renderer(window, vsync=False)
+screen = pygame.Surface((WIN_W, WIN_H))
 
-os_name, kernel_ver, arch, py_ver = get_os_name(), platform.release().split("-")[0], platform.machine(), platform.python_version()
+os_name, arch = get_os_name(), platform.machine()
 pygame.mixer.music.load(AUDIO_PATH)
 pygame.mixer.music.play()
 
 clock = pygame.time.Clock()
 running, last_idx, last_cv_frame = True, -1, None
 fps_timer, frames_rendered, live_fps = time.time(), 0, 60.0
-force_redraw, hb_surf, orig_surf, active_cells = True, None, None, 0
+force_redraw, gpu_tex, orig_surf, active_cells = True, None, None, 0
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        elif event.type == pygame.VIDEORESIZE and not fullscreen:
-            WIN_W, WIN_H = max(800, event.w), max(500, event.h)
-            screen = pygame.display.set_mode((WIN_W, WIN_H), pygame.RESIZABLE)
+        elif event.type == pygame.WINDOWRESIZED and not fullscreen:
+            WIN_W, WIN_H = max(800, event.x), max(500, event.y)
+            screen = pygame.Surface((WIN_W, WIN_H))
             force_redraw = True
         elif event.type == pygame.KEYDOWN:
             if event.key in (pygame.K_f, pygame.K_F11):
                 fullscreen = not fullscreen
-                screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN) if fullscreen else pygame.display.set_mode((1440, 840), pygame.RESIZABLE)
-                WIN_W, WIN_H = screen.get_size()
+                window.set_fullscreen(fullscreen)
+                if not fullscreen:
+                    window.size = (1440, 840)
+                WIN_W, WIN_H = window.size
+                screen = pygame.Surface((WIN_W, WIN_H))
                 force_redraw = True
             elif event.key == pygame.K_ESCAPE and fullscreen:
                 fullscreen = False
-                WIN_W, WIN_H = 1440, 840
-                screen = pygame.display.set_mode((WIN_W, WIN_H), pygame.RESIZABLE)
+                window.set_fullscreen(False)
+                window.size = (1440, 840)
+                WIN_W, WIN_H = window.size
+                screen = pygame.Surface((WIN_W, WIN_H))
                 force_redraw = True
             elif event.key == pygame.K_SPACE:
                 paused = not paused
@@ -119,7 +126,7 @@ while running:
             elif event.key == pygame.K_i:
                 inverted = not inverted
                 force_redraw = True
-            elif event.key in (pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4, pygame.K_5):
+            elif event.key in (pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4, pygame.K_5, pygame.K_6):
                 res_idx = event.key - pygame.K_1
                 force_redraw = True
             elif event.key in (pygame.K_PLUS, pygame.K_KP_PLUS, pygame.K_EQUALS):
@@ -183,7 +190,7 @@ while running:
     side_x = WIN_W - side_w - pad
     orig_w, orig_h = side_w, int(side_w * 0.75)
 
-    if need_video or hb_surf is None:
+    if need_video or gpu_tex is None:
         gray = cv2.cvtColor(last_cv_frame, cv2.COLOR_BGR2GRAY)
         small = cv2.resize(gray, (SUB_W, SUB_H), interpolation=cv2.INTER_NEAREST)
         binary = (small > 127).astype(np.uint8)
@@ -193,12 +200,11 @@ while running:
         hb_surf = pygame.Surface((SUB_W, SUB_H), depth=8)
         hb_surf.set_palette([bg_col, fg_col])
         pygame.surfarray.pixels2d(hb_surf)[:] = binary.T
+        gpu_tex = Texture.from_surface(renderer, hb_surf)
 
         cv_rgb = cv2.cvtColor(last_cv_frame, cv2.COLOR_BGR2RGB)
         cv_resized = cv2.resize(cv_rgb, (orig_w, orig_h))
         orig_surf = pygame.surfarray.make_surface(cv_resized.swapaxes(0, 1))
-
-    hb_scaled = pygame.transform.scale(hb_surf, (view_w, view_h))
 
     frames_rendered += 1
     now = time.time()
@@ -215,7 +221,6 @@ while running:
 
     screen.fill((14, 16, 20))
     pygame.draw.rect(screen, (60, 65, 75), (view_x - 2, view_y - 2, view_w + 4, view_h + 4), 2)
-    screen.blit(hb_scaled, (view_x, view_y))
 
     status_tag = " [PAUSE]" if paused else ""
     screen.blit(title_font.render(f"{COLS}x{ROWS} UNICODE HALF-BLOCKS ({SUB_W}x{SUB_H} Px){status_tag}", True, accent_col), (view_x, pad // 2))
@@ -236,11 +241,11 @@ while running:
         (f"Raster:  {COLS}x{ROWS} U+ ({SUB_W}x{SUB_H} Px)", (235, 235, 240)),
         (f"Aktive:  {active_cells:,} / {COLS*ROWS:,} Blocks", (235, 235, 240)),
         (f"Theme:   {theme_name} {'(Inv)' if inverted else ''}", (235, 235, 240)),
-        ("--- SYSTEM & OS ---", accent_col),
+        ("--- SYSTEM & GPU ---", accent_col),
         (f"OS:      {os_name[:22]} | {arch}", (235, 235, 240)),
-        (f"Kernel:  {kernel_ver} | Py {py_ver}", (235, 235, 240)),
+        (f"GPU:     SDL2 HW + OpenCL", (235, 235, 240)),
         (f"RAM:     {get_ram_mb()} MB", (235, 235, 240)),
-        ("--- AUFLÖSUNG (Klick / 1-5) ---", accent_col),
+        ("--- AUFLÖSUNG (Klick / 1-6) ---", accent_col),
         ("", (0, 0, 0)),
         ("[C] Farbe  [I] Invert  [F] Vollbild", (180, 190, 205)),
         ("[Space] Pause   [+/-] Auflösung", (180, 190, 205)),
@@ -251,19 +256,24 @@ while running:
     for i, (text, col) in enumerate(stats):
         y_row = panel_y + 8 + i * line_step
         if i == 11 and y_row + 20 < panel_y + panel_h:
-            btn_w = (orig_w - 28) // len(RES_MODES)
+            btn_w = (orig_w - 30) // len(RES_MODES)
             for b_i, (r_label, _, _) in enumerate(RES_MODES):
                 bx = side_x + 10 + b_i * (btn_w + 2)
                 rect = pygame.Rect(bx, y_row, btn_w, max(18, line_step - 2))
                 res_buttons.append((b_i, rect))
                 active_b = (b_i == res_idx)
                 pygame.draw.rect(screen, accent_col if active_b else (35, 40, 50), rect, border_radius=4)
-                b_txt = ui_font.render(r_label.split("x")[0], True, (10, 15, 20) if active_b else (220, 225, 235))
+                b_txt = ui_font.render(r_label, True, (10, 15, 20) if active_b else (220, 225, 235))
                 screen.blit(b_txt, (bx + (btn_w - b_txt.get_width()) // 2, y_row + 1))
         elif text and y_row < panel_y + panel_h - 12:
             screen.blit(ui_font.render(text, True, col), (side_x + 10, y_row))
 
-    pygame.display.flip()
+    ui_tex = Texture.from_surface(renderer, screen)
+    renderer.clear()
+    ui_tex.draw(dstrect=(0, 0, WIN_W, WIN_H))
+    if gpu_tex:
+        gpu_tex.draw(dstrect=(view_x, view_y, view_w, view_h))
+    renderer.present()
     clock.tick(60)
 
 pygame.mixer.music.stop()
