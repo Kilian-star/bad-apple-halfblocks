@@ -282,8 +282,10 @@ while running:
         if has_audio:
             pos_ms = pygame.mixer.music.get_pos()
             if pos_ms < 0:
-                if last_idx < 10: pos_ms = 0
-                else: break
+                if pygame.mixer.music.get_busy() or (time.time() - start_wall < 2.0):
+                    pos_ms = int((time.time() - start_wall - pause_accum) * 1000)
+                else:
+                    break
             cur_sec = pos_ms / 1000.0
         else: cur_sec = time.time() - start_wall - pause_accum
         target_idx = int(cur_sec * fps)
@@ -403,6 +405,7 @@ while running:
             screen.blit(ui_font.render(text, True, col), (side_x + 10, y_row))
 
     pygame.display.flip()
+    if last_idx <= 2: pygame.event.pump()
     clock.tick(60)
 
 pygame.mixer.music.stop()
