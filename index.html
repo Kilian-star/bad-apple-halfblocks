@@ -42,8 +42,8 @@ footer a{color:var(--acc);text-decoration:none}
     <p>Echtzeit-Rendering in bis zu <b>8000×6000 Subpixeln</b> mit 8-stufiger Unicode-Kantenglättung (<code>░▒▓▀▄▆█</code>), paralleler 8-Kern-Slice-Verarbeitung und Audio-Synchronisation.</p>
   </section>
   <section class="glass">
-    <h2>Installation &amp; Schnellstart</h2>
-    <p>Wähle dein Betriebssystem für den passenden Befehl oder lade das Start-Skript herunter.</p>
+    <h2>Download &amp; Installation</h2>
+    <p>Wähle dein Betriebssystem für das passende Paket, AppImage oder Start-Skript.</p>
     <div class="tabs">
       <button class="tab" id="tab-linux" onclick="selectOS('linux')">Linux / Bazzite</button>
       <button class="tab" id="tab-mac" onclick="selectOS('mac')">macOS</button>
@@ -54,8 +54,9 @@ footer a{color:var(--acc);text-decoration:none}
     <div style="font-size:.85rem;color:var(--mut);margin-top:1rem">Direktstart ohne Installation via <code>uv</code>:</div>
     <div class="code-block"><button class="copy-btn" onclick="copyBlock('cmd-uv',this)">Copy</button><code id="cmd-uv"></code></div>
     <div class="btn-row">
-      <button class="btn" onclick="downloadScript()">Start-Skript herunterladen</button>
-      <a class="btn sec" href="https://github.com/Kilian-star/bad-apple-halfblocks/releases" target="_blank" rel="noopener">Releases &amp; Source</a>
+      <a class="btn" id="appimage-btn" href="https://github.com/Kilian-star/bad-apple-halfblocks/releases/download/v1.0.1/Bad_Apple_HalfBlocks-x86_64.AppImage" style="display:none">AppImage herunterladen (x86_64)</a>
+      <button class="btn sec" id="script-btn" onclick="downloadScript()">Start-Skript herunterladen</button>
+      <a class="btn sec" href="https://github.com/Kilian-star/bad-apple-halfblocks/releases" target="_blank" rel="noopener">Alle Releases</a>
     </div>
   </section>
   <section class="glass">
@@ -79,12 +80,21 @@ footer a{color:var(--acc);text-decoration:none}
 <script>
 const RAW="https://raw.githubusercontent.com/Kilian-star/bad-apple-halfblocks/main/bad_apple_halfblocks.py",REPO="https://github.com/Kilian-star/bad-apple-halfblocks",UV_SH="https://astral.sh/uv/install.sh",UV_PS="https://astral.sh/uv/install.ps1";
 const OS_CONFIG={
-  linux:{desc:"Installation über Homebrew (Linux / SteamOS / Bazzite):",primary:"brew tap Kilian-star/tap\nbrew trust kilian-star/tap\nbrew install bad-apple-halfblocks\nbad-apple-halfblocks",uv:`curl -LsSf ${UV_SH} | sh\nuv run ${RAW}`,filename:"bad-apple-halfblocks.sh",script:`#!/usr/bin/env bash\nset -e\ncommand -v uv >/dev/null 2>&1 || curl -LsSf ${UV_SH} | sh\nexport PATH="$HOME/.local/bin:$PATH"\nexec uv run "${RAW}"\n`},
+  linux:{desc:"Homebrew oder portables Linux AppImage:",primary:"brew tap Kilian-star/tap\nbrew trust kilian-star/tap\nbrew install bad-apple-halfblocks\nbad-apple-halfblocks",uv:`curl -LsSf ${UV_SH} | sh\nuv run ${RAW}`,filename:"bad-apple-halfblocks.sh",script:`#!/usr/bin/env bash\nset -e\ncommand -v uv >/dev/null 2>&1 || curl -LsSf ${UV_SH} | sh\nexport PATH="$HOME/.local/bin:$PATH"\nexec uv run "${RAW}"\n`},
   mac:{desc:"Installation über Homebrew (macOS Apple Silicon & Intel):",primary:"brew tap Kilian-star/tap\nbrew trust kilian-star/tap\nbrew install bad-apple-halfblocks\nbad-apple-halfblocks",uv:`brew install uv\nuv run ${RAW}`,filename:"bad-apple-halfblocks.command",script:`#!/usr/bin/env bash\nset -e\ncommand -v uv >/dev/null 2>&1 || curl -LsSf ${UV_SH} | sh\nexport PATH="$HOME/.local/bin:$PATH"\nexec uv run "${RAW}"\n`},
   win:{desc:"Direktstart unter Windows 10 / 11 (PowerShell):",primary:`powershell -ExecutionPolicy ByPass -c "irm ${UV_PS} | iex"\nuv run ${RAW}`,uv:`uv run ${RAW}`,filename:"bad-apple-halfblocks.bat",script:`@echo off\nwhere uv >nul 2>nul || powershell -ExecutionPolicy ByPass -c "irm ${UV_PS} | iex"\nuv run "${RAW}"\npause\n`}
 };
 let currentOS="linux";
-function selectOS(os){currentOS=os;document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));document.getElementById("tab-"+os).classList.add("active");document.getElementById("os-desc").textContent=OS_CONFIG[os].desc;document.getElementById("cmd-primary").textContent=OS_CONFIG[os].primary;document.getElementById("cmd-uv").textContent=OS_CONFIG[os].uv}
+function selectOS(os){
+  currentOS=os;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("tab-"+os).classList.add("active");
+  document.getElementById("os-desc").textContent=OS_CONFIG[os].desc;
+  document.getElementById("cmd-primary").textContent=OS_CONFIG[os].primary;
+  document.getElementById("cmd-uv").textContent=OS_CONFIG[os].uv;
+  const ai=document.getElementById("appimage-btn"),sb=document.getElementById("script-btn");
+  if(os==="linux"){ai.style.display="inline-flex";sb.className="btn sec"}else{ai.style.display="none";sb.className="btn"}
+}
 function copyBlock(id,btn){navigator.clipboard.writeText(document.getElementById(id).textContent);const o=btn.textContent;btn.textContent="Copied";setTimeout(()=>btn.textContent=o,1500)}
 function downloadScript(){const c=OS_CONFIG[currentOS],b=new Blob([c.script],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=c.filename;a.click()}
 const ua=navigator.userAgent.toLowerCase();selectOS(ua.includes("win")?"win":ua.includes("mac")?"mac":"linux");
