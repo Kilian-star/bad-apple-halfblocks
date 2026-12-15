@@ -166,8 +166,11 @@ while running:
                 if rect_b.collidepoint(event.pos): res_idx, force_redraw = idx_b, True
             if adv_btn_rect.collidepoint(event.pos): show_advanced = not show_advanced
             elif show_advanced and load_btn_rect.collidepoint(event.pos):
-                chosen = pick_video_file()
-                if chosen: reload_video(chosen)
+                if is_custom:
+                    reload_video(None)
+                else:
+                    chosen = pick_video_file()
+                    if chosen: reload_video(chosen)
             elif show_advanced and color_btn_rect.collidepoint(event.pos): true_color, force_redraw = not true_color, True
             elif show_advanced and grid_btn_rect.collidepoint(event.pos): show_grid, force_redraw = not show_grid, True
             elif show_advanced and copy_btn_rect.collidepoint(event.pos) and last_cv_frame is not None:
@@ -297,7 +300,7 @@ while running:
             rects = [pygame.Rect(side_x + 10 + k * (w_sub + 2), y_row, w_sub, bh) for k in range(4)]
             load_btn_rect, color_btn_rect, grid_btn_rect, copy_btn_rect = rects
             copied = time.time() < copy_feedback_until
-            items = [("Video+Ton", False), ("Farbe", true_color), ("Trennung", show_grid), ("Kopiert" if copied else "Frame Copy", copied)]
+            items = [("Bad Apple" if is_custom else "Video+Ton", is_custom), ("Farbe", true_color), ("Trennung", show_grid), ("Kopiert" if copied else "Copy", copied)]
             for rect_k, (lbl, act) in zip(rects, items):
                 pygame.draw.rect(screen, accent_col if act else (38, 44, 56), rect_k, border_radius=4)
                 t_s = ui_font.render(lbl, True, (10, 15, 20) if act else (235, 240, 245))
