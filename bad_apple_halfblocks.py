@@ -136,7 +136,7 @@ while running:
         if event.type == pygame.QUIT: running = False
         elif event.type == pygame.VIDEORESIZE and not fullscreen:
             WIN_W, WIN_H = max(800, event.w), max(500, event.h)
-            screen = pygame.display.set_mode((WIN_W, WIN_H), pygame.RESIZABLE)
+            force_redraw = True
             force_redraw = True
         elif event.type == pygame.KEYDOWN:
             if event.key in (pygame.K_f, pygame.K_F11):
@@ -232,7 +232,7 @@ while running:
         if event.type == pygame.QUIT: running = False
         elif event.type == pygame.VIDEORESIZE and not fullscreen:
             WIN_W, WIN_H = max(800, event.w), max(500, event.h)
-            screen = pygame.display.set_mode((WIN_W, WIN_H), pygame.RESIZABLE)
+            force_redraw = True
             force_redraw = True
         elif event.type == pygame.KEYDOWN:
             if event.key in (pygame.K_f, pygame.K_F11):
