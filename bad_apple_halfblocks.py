@@ -49,6 +49,7 @@ def copy_to_clipboard(text):
             if p.returncode == 0: return True
         except Exception: continue
     return False
+
 def get_os_name():
     s = platform.system()
     if s == "Linux":
@@ -77,7 +78,6 @@ def export_current_unicode(frame):
     codes = b[0::2, :] + (b[1::2, :] * 2)
     chars = [" ", "▀", "▄", "█"]
     return "\n".join("".join(chars[v] for v in row) for row in codes)
-
 CACHE_DIR = get_cache_dir()
 VIDEO_PATH, AUDIO_PATH, is_custom = prepare_media(CACHE_DIR, sys.argv[1] if len(sys.argv) > 1 else None)
 cap = cv2.VideoCapture(VIDEO_PATH)
@@ -114,14 +114,15 @@ clock, cpu_pool = pygame.time.Clock(), ThreadPoolExecutor(max_workers=8)
 running, last_idx, last_cv_frame = True, -1, None
 start_wall, pause_accum, pause_start = time.time(), 0.0, 0.0
 fps_timer, frames_rendered, live_fps = time.time(), 0, 60.0
-force_redraw, gpu_tex, orig_surf = True, None, None
+force_redraw, main_surf, orig_surf = True, None, None
+
 def reload_video(new_path):
-    global cap, fps, total_frames, last_idx, last_cv_frame, has_audio, is_custom, true_color, start_wall, pause_accum, force_redraw
+    global cap, fps, total_frames, last_idx, last_cv_frame, has_audio, is_custom, true_color, start_wall, pause_accum, force_redraw, main_surf
     vp, ap, custom = prepare_media(CACHE_DIR, new_path)
     cap.release()
     cap = cv2.VideoCapture(vp)
     fps, total_frames = cap.get(cv2.CAP_PROP_FPS) or 30.0, int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    last_idx, last_cv_frame, is_custom = -1, None, custom
+    last_idx, last_cv_frame, is_custom, main_surf = -1, None, custom, None
     if not is_custom: true_color = False
     pygame.mixer.music.stop()
     has_audio = bool(ap and os.path.exists(ap))
@@ -166,15 +167,109 @@ while running:
                 if rect_b.collidepoint(event.pos): res_idx, force_redraw = idx_b, True
             if adv_btn_rect.collidepoint(event.pos): show_advanced = not show_advanced
             elif show_advanced and load_btn_rect.collidepoint(event.pos):
-                if is_custom:
-                    reload_video(None)
+                if is_custom: reload_video(None)
                 else:
                     chosen = pick_video_file()
                     if chosen: reload_video(chosen)
             elif show_advanced and color_btn_rect.collidepoint(event.pos): true_color, force_redraw = not true_color, True
             elif show_advanced and copy_btn_rect.collidepoint(event.pos) and last_cv_frame is not None:
                 if copy_to_clipboard(export_current_unicode(last_cv_frame)): copy_feedback_until = time.time() + 1.5
+CACHE_DIR = get_cache_dir()
+VIDEO_PATH, AUDIO_PATH, is_custom = prepare_media(CACHE_DIR, sys.argv[1] if len(sys.argv) > 1 else None)
+cap = cv2.VideoCapture(VIDEO_PATH)
+fps, total_frames = cap.get(cv2.CAP_PROP_FPS) or 30.0, int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
 
+pygame.init()
+pygame.mixer.init()
+
+RES_MODES = [("250", 250, 94), ("500", 500, 188), ("1000", 1000, 375), ("2000", 2000, 750), ("4000", 4000, 1500), ("8000", 8000, 3000)]
+res_idx, res_buttons = 4, []
+adv_btn_rect = load_btn_rect = color_btn_rect = copy_btn_rect = pygame.Rect(0,0,0,0)
+show_advanced = true_color = False
+copy_feedback_until = 0.0
+
+THEMES = [
+    ("Klassik S/W", (255, 255, 255), (10, 10, 14), (0, 255, 180)),
+    ("Matrix Grün", (50, 255, 100), (5, 16, 8), (50, 255, 100)),
+    ("Cyberpunk Cyan", (0, 235, 255), (8, 14, 24), (0, 235, 255)),
+    ("Amber Terminal", (255, 185, 40), (20, 12, 4), (255, 185, 40)),
+    ("Synthwave Pink", (255, 70, 210), (18, 6, 22), (255, 70, 210)),
+]
+theme_idx, inverted, paused = 0, False, False
+WIN_W, WIN_H, fullscreen = 1440, 840, False
+screen = pygame.display.set_mode((WIN_W, WIN_H), pygame.RESIZABLE)
+pygame.display.set_caption("Bad Apple!! - 8-Core Unicode Half-Block Studio")
+
+os_name, arch = get_os_name(), platform.machine()
+has_audio = bool(AUDIO_PATH and os.path.exists(AUDIO_PATH))
+if has_audio:
+    pygame.mixer.music.load(AUDIO_PATH)
+    pygame.mixer.music.play()
+
+clock, cpu_pool = pygame.time.Clock(), ThreadPoolExecutor(max_workers=8)
+running, last_idx, last_cv_frame = True, -1, None
+start_wall, pause_accum, pause_start = time.time(), 0.0, 0.0
+fps_timer, frames_rendered, live_fps = time.time(), 0, 60.0
+force_redraw, main_surf, orig_surf = True, None, None
+
+def reload_video(new_path):
+    global cap, fps, total_frames, last_idx, last_cv_frame, has_audio, is_custom, true_color, start_wall, pause_accum, force_redraw, main_surf
+    vp, ap, custom = prepare_media(CACHE_DIR, new_path)
+    cap.release()
+    cap = cv2.VideoCapture(vp)
+    fps, total_frames = cap.get(cv2.CAP_PROP_FPS) or 30.0, int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    last_idx, last_cv_frame, is_custom, main_surf = -1, None, custom, None
+    if not is_custom: true_color = False
+    pygame.mixer.music.stop()
+    has_audio = bool(ap and os.path.exists(ap))
+    if has_audio:
+        pygame.mixer.music.load(ap)
+        pygame.mixer.music.play()
+    start_wall, pause_accum, force_redraw = time.time(), 0.0, True
+
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT: running = False
+        elif event.type == pygame.VIDEORESIZE and not fullscreen:
+            WIN_W, WIN_H = max(800, event.w), max(500, event.h)
+            screen = pygame.display.set_mode((WIN_W, WIN_H), pygame.RESIZABLE)
+            force_redraw = True
+        elif event.type == pygame.KEYDOWN:
+            if event.key in (pygame.K_f, pygame.K_F11):
+                fullscreen = not fullscreen
+                screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN) if fullscreen else pygame.display.set_mode((1440, 840), pygame.RESIZABLE)
+                WIN_W, WIN_H = screen.get_size()
+                force_redraw = True
+            elif event.key == pygame.K_ESCAPE and fullscreen:
+                fullscreen, WIN_W, WIN_H = False, 1440, 840
+                screen = pygame.display.set_mode((WIN_W, WIN_H), pygame.RESIZABLE)
+                force_redraw = True
+            elif event.key == pygame.K_SPACE:
+                paused = not paused
+                if paused:
+                    pause_start = time.time()
+                    if has_audio: pygame.mixer.music.pause()
+                else:
+                    pause_accum += time.time() - pause_start
+                    if has_audio: pygame.mixer.music.unpause()
+            elif event.key == pygame.K_c:
+                true_color, theme_idx, force_redraw = False, (theme_idx + 1) % len(THEMES), True
+            elif event.key == pygame.K_i:
+                inverted, force_redraw = not inverted, True
+            elif event.key in (pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4, pygame.K_5, pygame.K_6):
+                res_idx, force_redraw = event.key - pygame.K_1, True
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            for idx_b, rect_b in res_buttons:
+                if rect_b.collidepoint(event.pos): res_idx, force_redraw = idx_b, True
+            if adv_btn_rect.collidepoint(event.pos): show_advanced = not show_advanced
+            elif show_advanced and load_btn_rect.collidepoint(event.pos):
+                if is_custom: reload_video(None)
+                else:
+                    chosen = pick_video_file()
+                    if chosen: reload_video(chosen)
+            elif show_advanced and color_btn_rect.collidepoint(event.pos): true_color, force_redraw = not true_color, True
+            elif show_advanced and copy_btn_rect.collidepoint(event.pos) and last_cv_frame is not None:
+                if copy_to_clipboard(export_current_unicode(last_cv_frame)): copy_feedback_until = time.time() + 1.5
     if not paused:
         if has_audio:
             pos_ms = pygame.mixer.music.get_pos()
@@ -187,6 +282,7 @@ while running:
             cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
             last_idx, start_wall, pause_accum, target_idx = -1, time.time(), 0.0, 0
     else: target_idx = max(0, last_idx)
+
     need_video = (target_idx > last_idx) or force_redraw
     if need_video:
         force_redraw = False
@@ -210,10 +306,21 @@ while running:
     view_x, view_y = pad + (avail_w - view_w) // 2, header_h + pad // 2 + (avail_h - view_h) // 2
     side_x, orig_w, orig_h = WIN_W - side_w - pad, side_w, int(side_w * 0.75)
 
-    if need_video or gpu_tex is None:
+    if need_video or main_surf is None:
         if true_color:
-            hc, hr = min(COLS, 250), min(ROWS, 94)
-            rgb_small = (cv2.cvtColor(cv2.resize(last_cv_frame, (hc, hr * 2), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB) // 32) * 32
+            rgb_small = cv2.cvtColor(cv2.resize(last_cv_frame, (SUB_W, SUB_H), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB)
+            if inverted: rgb_small = 255 - rgb_small
+            main_surf = pygame.surfarray.make_surface(cv2.resize(rgb_small, (view_w, view_h), interpolation=cv2.INTER_LINEAR).swapaxes(0, 1))
+        else:
+            gray = cv2.cvtColor(last_cv_frame, cv2.COLOR_BGR2GRAY)
+            gh = gray.shape[0]
+            slices = [(gray[(k*gh)//8:((k+1)*gh)//8, :], SUB_W, ((k+1)*SUB_H)//8 - (k*SUB_H)//8) for k in range(8) if ((k+1)*SUB_H)//8 > (k*SUB_H)//8]
+            levels = np.vstack(list(cpu_pool.map(process_slice, slices)))
+            fitted = cv2.resize(levels, (view_w, view_h), interpolation=cv2.INTER_NEAREST)
+            hb_surf = pygame.Surface((view_w, view_h), depth=8)
+            hb_surf.set_palette([tuple(int(bg_col[i] + (s / 7.0) * (fg_col[i] - bg_col[i])) for i in range(3)) for s in range(8)])
+            pygame.surfarray.pixels2d(hb_surf)[:] = fitted.T
+            main_surf = hb_surf
         orig_surf = pygame.surfarray.make_surface(cv2.resize(cv2.cvtColor(last_cv_frame, cv2.COLOR_BGR2RGB), (orig_w, orig_h)).swapaxes(0, 1))
 
     frames_rendered += 1
@@ -229,11 +336,11 @@ while running:
 
     screen.fill((14, 16, 20))
     pygame.draw.rect(screen, (60, 65, 75), (view_x - 2, view_y - 2, view_w + 4, view_h + 4), 2)
-    if gpu_tex: screen.blit(gpu_tex, (view_x, view_y))
+    if main_surf: screen.blit(main_surf, (view_x, view_y))
     screen.blit(title_font.render(f"{COLS}x{ROWS} UNICODE HALF-BLOCKS ({SUB_W}x{SUB_H} Px){' [PAUSE]' if paused else ''}", True, accent_col), (view_x, pad // 2))
     screen.blit(title_font.render("ORIGINAL VIDEO", True, (200, 205, 215)), (side_x, pad // 2))
     pygame.draw.rect(screen, (60, 65, 75), (side_x - 2, view_y - 2, orig_w + 4, orig_h + 4), 2)
-    screen.blit(orig_surf, (side_x, view_y))
+    if orig_surf: screen.blit(orig_surf, (side_x, view_y))
 
     panel_y, panel_h = view_y + orig_h + pad, max(120, (view_y + view_h) - (view_y + orig_h + pad))
     pygame.draw.rect(screen, (22, 25, 32), (side_x - 2, panel_y, orig_w + 4, panel_h))
@@ -273,9 +380,11 @@ while running:
             screen.blit(ui_font.render("Erweitert", True, accent_col), (side_x + 16, y_row + 1))
             screen.blit(ui_font.render("[C] Theme [I] Inv [F] Full", True, (150, 160, 175)), (side_x + 100, y_row + 1))
         elif i == 11 and show_advanced:
-            w_sub = (orig_w - 26) // 4
-            rects = [pygame.Rect(side_x + 10 + k * (w_sub + 2), y_row, w_sub, bh) for k in range(4)]
+            w_sub = (orig_w - 24) // 3
+            rects = [pygame.Rect(side_x + 10 + k * (w_sub + 2), y_row, w_sub, bh) for k in range(3)]
+            load_btn_rect, color_btn_rect, copy_btn_rect = rects
             copied = time.time() < copy_feedback_until
+            items = [("Bad Apple" if is_custom else "Video+Ton", is_custom), ("Farbe", true_color), ("Kopiert" if copied else "Copy", copied)]
             for rect_k, (lbl, act) in zip(rects, items):
                 pygame.draw.rect(screen, accent_col if act else (38, 44, 56), rect_k, border_radius=4)
                 t_s = ui_font.render(lbl, True, (10, 15, 20) if act else (235, 240, 245))

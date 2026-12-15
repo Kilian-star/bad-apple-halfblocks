@@ -56,6 +56,7 @@ rm -rf AppDir appimagetool Bad_Apple_HalfBlocks-x86_64.AppImage
 
 echo "4/4: Aktualisiere Homebrew-Tap & lokales Paket..."
 TAR_URL=$(echo 'aHR0cHM6Ly9naXRodWIuY29tL0tpbGlhbi1zdGFyL2JhZC1hcHBsZS1oYWxmYmxvY2tzL2FyY2hpdmUvcmVmcy90YWdzL3YxLjAuMS50YXIuZ3o=' | base64 -d)
+sleep 3
 SHA=$(curl -sL "$TAR_URL" | sha256sum | awk '{print $1}')
 
 cd "$HOME/homebrew-tap"
