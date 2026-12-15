@@ -12,6 +12,7 @@ import os, sys, platform, subprocess, base64, time
 import cv2, numpy as np, pygame
 from pygame._sdl2.video import Window, Renderer, Texture
 
+cv2.setNumThreads(8)
 cv2.ocl.setUseOpenCL(True)
 
 def get_cache_dir():
@@ -193,9 +194,8 @@ while running:
     if need_video or gpu_tex is None:
         gray = cv2.cvtColor(last_cv_frame, cv2.COLOR_BGR2GRAY)
         small = cv2.resize(gray, (SUB_W, SUB_H), interpolation=cv2.INTER_NEAREST)
-        binary = (small > 127).astype(np.uint8)
-        codes = binary[0::2, :] + (binary[1::2, :] * 2)
-        active_cells = int(np.count_nonzero(codes != 0))
+        _, binary = cv2.threshold(small, 127, 1, cv2.THRESH_BINARY)
+        active_cells = int(cv2.countNonZero(binary)) // 2
 
         hb_surf = pygame.Surface((SUB_W, SUB_H), depth=8)
         hb_surf.set_palette([bg_col, fg_col])
@@ -243,7 +243,7 @@ while running:
         (f"Theme:   {theme_name} {'(Inv)' if inverted else ''}", (235, 235, 240)),
         ("--- SYSTEM & GPU ---", accent_col),
         (f"OS:      {os_name[:22]} | {arch}", (235, 235, 240)),
-        (f"GPU:     SDL2 HW + OpenCL", (235, 235, 240)),
+        (f"Hybrid:  8-Core AVX2 + GPU", (235, 235, 240)),
         (f"RAM:     {get_ram_mb()} MB", (235, 235, 240)),
         ("--- AUFLÖSUNG (Klick / 1-6) ---", accent_col),
         ("", (0, 0, 0)),
@@ -268,9 +268,10 @@ while running:
         elif text and y_row < panel_y + panel_h - 12:
             screen.blit(ui_font.render(text, True, col), (side_x + 10, y_row))
 
-    ui_tex = Texture.from_surface(renderer, screen)
+    if need_video or globals().get("_ui_tex") is None:
+        globals()["_ui_tex"] = Texture.from_surface(renderer, screen)
     renderer.clear()
-    ui_tex.draw(dstrect=(0, 0, WIN_W, WIN_H))
+    globals()["_ui_tex"].draw(dstrect=(0, 0, WIN_W, WIN_H))
     if gpu_tex:
         gpu_tex.draw(dstrect=(view_x, view_y, view_w, view_h))
     renderer.present()
