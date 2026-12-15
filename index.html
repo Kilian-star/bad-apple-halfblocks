@@ -111,3 +111,47 @@ function renderLoop(){
   requestAnimationFrame(renderLoop);
 }
 </script></body></html>
+<script>
+const RAW="https://raw.githubusercontent.com/Kilian-star/bad-apple-halfblocks/main/bad_apple_halfblocks.py",REPO="https://github.com/Kilian-star/bad-apple-halfblocks",UV_SH="https://astral.sh/uv/install.sh",UV_PS="https://astral.sh/uv/install.ps1";
+const OS_CONFIG={
+  linux:{desc:"Homebrew oder portables Linux AppImage:",primary:"brew tap Kilian-star/tap\nbrew trust kilian-star/tap\nbrew install bad-apple-halfblocks\nbad-apple-halfblocks",uv:`curl -LsSf ${UV_SH} | sh\nuv run ${RAW}`,filename:"bad-apple-halfblocks.sh",script:`#!/usr/bin/env bash\nset -e\ncommand -v uv >/dev/null 2>&1 || curl -LsSf ${UV_SH} | sh\nexport PATH="$HOME/.local/bin:$PATH"\nexec uv run "${RAW}"\n`},
+  mac:{desc:"Installation über Homebrew (macOS):",primary:"brew tap Kilian-star/tap\nbrew trust kilian-star/tap\nbrew install bad-apple-halfblocks\nbad-apple-halfblocks",uv:`brew install uv\nuv run ${RAW}`,filename:"bad-apple-halfblocks.command",script:`#!/usr/bin/env bash\nset -e\ncommand -v uv >/dev/null 2>&1 || curl -LsSf ${UV_SH} | sh\nexport PATH="$HOME/.local/bin:$PATH"\nexec uv run "${RAW}"\n`},
+  win:{desc:"Direktstart unter Windows 10 / 11 (PowerShell):",primary:`powershell -ExecutionPolicy ByPass -c "irm ${UV_PS} | iex"\nuv run ${RAW}`,uv:`uv run ${RAW}`,filename:"bad-apple-halfblocks.bat",script:`@echo off\nwhere uv >nul 2>nul || powershell -ExecutionPolicy ByPass -c "irm ${UV_PS} | iex"\nuv run "${RAW}"\npause\n`}
+};
+let currentOS="linux";
+function selectOS(os){currentOS=os;document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));document.getElementById("tab-"+os).classList.add("active");document.getElementById("os-desc").textContent=OS_CONFIG[os].desc;document.getElementById("cmd-primary").textContent=OS_CONFIG[os].primary;document.getElementById("cmd-uv").textContent=OS_CONFIG[os].uv;const ai=document.getElementById("appimage-btn"),sb=document.getElementById("script-btn");if(os==="linux"){ai.style.display="inline-flex";sb.className="btn sec"}else{ai.style.display="none";sb.className="btn"}}
+function copyBlock(id,btn){navigator.clipboard.writeText(document.getElementById(id).textContent);const o=btn.textContent;btn.textContent="Copied";setTimeout(()=>btn.textContent=o,1500)}
+function downloadScript(){const c=OS_CONFIG[currentOS],b=new Blob([c.script],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=c.filename;a.click()}
+const ua=navigator.userAgent.toLowerCase();selectOS(ua.includes("win")?"win":ua.includes("mac")?"mac":"linux");
+
+const previewBox=document.getElementById("preview-box"),stage=document.querySelector(".stage"),canvas=document.getElementById("work-canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true}),video=document.getElementById("src-video"),colsRange=document.getElementById("cols-range"),colsVal=document.getElementById("cols-val");
+let mode=null,invertColors=false,useColor=false,startTime=0;
+function fitFont(){const cols=parseInt(colsRange.value,10),px=Math.max(4,Math.floor((stage.clientWidth-24)/(cols*0.62)));previewBox.style.fontSize=px+"px";previewBox.style.lineHeight=px+"px"}
+colsRange.oninput=()=>{colsVal.textContent=colsRange.value;fitFont()};
+window.onresize=fitFont;
+function toggleColor(){useColor=!useColor;document.getElementById("color-toggle").textContent=useColor?"Farbmodus: AN":"Farbmodus: AUS"}
+function toggleMute(){video.muted=!video.muted;document.getElementById("mute-toggle").textContent=video.muted?"Ton: AUS":"Ton: AN"}
+function startDemo(){video.pause();mode="demo";startTime=performance.now();fitFont();renderLoop()}
+function loadVideo(e){const f=e.target.files[0];if(!f)return;video.src=URL.createObjectURL(f);video.muted=false;video.play();mode="video";fitFont();renderLoop()}
+function renderLoop(){
+  if(!mode)return;
+  const cols=parseInt(colsRange.value,10),rows=Math.floor(cols*0.42);
+  canvas.width=cols;canvas.height=rows;
+  if(mode==="demo"){
+    const t=(performance.now()-startTime)*0.0025;
+    ctx.fillStyle="#000";ctx.fillRect(0,0,cols,rows);ctx.fillStyle="#fff";
+    for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(cols*.5+Math.cos(t+i*1.5)*cols*.26,rows*.5+Math.sin(t*1.3+i)*rows*.26,rows*.24,0,Math.PI*2);ctx.fill()}
+  }else if(video.readyState>=2){ctx.drawImage(video,0,0,cols,rows)}
+  const d=ctx.getImageData(0,0,cols,rows).data,ramp=[" ","░","▒","▓","▄","▀","▆","█"];
+  if(useColor){
+    let html="";
+    for(let r=0;r<rows;r++){for(let c=0;c<cols;c++){const i=(r*cols+c)*4;let R=d[i],G=d[i+1],B=d[i+2];if(invertColors){R=255-R;G=255-G;B=255-B}const ch=ramp[Math.min(7,Math.floor(((R+G+B)/765)*8))];html+=ch===" "?" ":`<span style="color:rgb(${R},${G},${B})">${ch}</span>`}html+="\n"}
+    previewBox.innerHTML=html;
+  }else{
+    let out="";
+    for(let r=0;r<rows;r++){for(let c=0;c<cols;c++){const i=(r*cols+c)*4;let l=(d[i]+d[i+1]+d[i+2])/3;if(invertColors)l=255-l;out+=ramp[Math.min(7,Math.floor((l/255)*8))]}out+="\n"}
+    previewBox.textContent=out;
+  }
+  requestAnimationFrame(renderLoop);
+}
+</script></body></html>
