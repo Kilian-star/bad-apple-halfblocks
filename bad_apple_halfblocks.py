@@ -276,7 +276,6 @@ while running:
             w_sub = (orig_w - 26) // 4
             rects = [pygame.Rect(side_x + 10 + k * (w_sub + 2), y_row, w_sub, bh) for k in range(4)]
             copied = time.time() < copy_feedback_until
-            items = [("Bad Apple" if is_custom else "Video+Ton", is_custom), ("Farbe", true_color), ("Trennung", show_grid), ("Kopiert" if copied else "Copy", copied)]
             for rect_k, (lbl, act) in zip(rects, items):
                 pygame.draw.rect(screen, accent_col if act else (38, 44, 56), rect_k, border_radius=4)
                 t_s = ui_font.render(lbl, True, (10, 15, 20) if act else (235, 240, 245))
