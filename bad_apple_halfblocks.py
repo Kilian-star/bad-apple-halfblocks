@@ -233,6 +233,7 @@ while running:
             gc, gr = min(COLS, 200), min(ROWS, 75)
             sx, sy = max(3, view_w // gc), max(3, view_h // gr)
             if gpu_tex.get_bitsize() == 8: gpu_tex = gpu_tex.convert(24)
+            if gpu_tex.get_bitsize() == 8: gpu_tex = gpu_tex.convert(24)
             arr = pygame.surfarray.pixels3d(gpu_tex)
             arr[::sx, :, :] = (arr[::sx, :, :].astype(np.uint16) * 180 // 255).astype(np.uint8)
             arr[:, ::sy, :] = (arr[:, ::sy, :].astype(np.uint16) * 180 // 255).astype(np.uint8)
