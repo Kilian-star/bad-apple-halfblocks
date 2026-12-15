@@ -9,6 +9,7 @@
 # ]
 # ///
 import os, sys, platform, subprocess, base64, time
+from concurrent.futures import ThreadPoolExecutor
 import cv2, numpy as np, pygame
 cv2.setNumThreads(8)
 cv2.ocl.setUseOpenCL(False)
@@ -86,6 +87,15 @@ pygame.display.set_caption("Bad Apple!! - 8-Core CPU Half-Block Studio")
 os_name, arch = get_os_name(), platform.machine()
 pygame.mixer.music.load(AUDIO_PATH)
 pygame.mixer.music.play()
+
+
+def process_slice(args):
+    gray_slice, sub_w, sub_h = args
+    # Bilineare Skalierung sorgt für weiche Graustufen an schrägen Kanten (Unicode Anti-Aliasing!)
+    smooth = cv2.resize(gray_slice, (sub_w, sub_h), interpolation=cv2.INTER_AREA)
+    # 8 Unicode-Stufen (0=' ', 1='░', 2='▒', 3='▓', 4='▄', 5='▀', 6='▆', 7='█')
+    levels = (smooth.astype(np.uint16) * 7) // 255
+    return levels.astype(np.uint8)
 
 clock = pygame.time.Clock()
 running, last_idx, last_cv_frame = True, -1, None
@@ -185,14 +195,24 @@ while running:
 
     if need_video or gpu_tex is None:
         gray = cv2.cvtColor(last_cv_frame, cv2.COLOR_BGR2GRAY)
-        small = cv2.resize(gray, (SUB_W, SUB_H), interpolation=cv2.INTER_NEAREST)
-        _, binary = cv2.threshold(small, 127, 1, cv2.THRESH_BINARY)
-        active_cells = int(cv2.countNonZero(binary)) // 2
+        # Bild in 8 horizontale Streifen teilen -> 1 Streifen pro CPU-Kern!
+        gh = gray.shape[0]
+        slices = []
+        for k in range(8):
+            y0, y1 = (k * gh) // 8, ((k + 1) * gh) // 8
+            sh0, sh1 = (k * SUB_H) // 8, ((k + 1) * SUB_H) // 8
+            if sh1 > sh0:
+                slices.append((gray[y0:y1, :], SUB_W, sh1 - sh0))
 
-        # Erst in OpenCV (8-Core C++ AVX2) auf exakte Fenstergröße skalieren -> spart 98% Pygame-Arbeit!
-        fitted = cv2.resize(binary, (view_w, view_h), interpolation=cv2.INTER_NEAREST)
+        # Alle 8 CPU-Kerne rechnen gleichzeitig ihren Streifen
+        levels = np.vstack(list(cpu_pool.map(process_slice, slices)))
+        active_cells = int(np.count_nonzero(levels > 0)) // 2
+
+        # Auf Fenstergröße bringen & 8 Unicode-Helligkeitsstufen (' ░▒▓▀▄▆█') einfärben
+        fitted = cv2.resize(levels, (view_w, view_h), interpolation=cv2.INTER_NEAREST)
         hb_surf = pygame.Surface((view_w, view_h), depth=8)
-        hb_surf.set_palette([bg_col, fg_col])
+        pal = [tuple(int(bg_col[i] + (step / 7.0) * (fg_col[i] - bg_col[i])) for i in range(3)) for step in range(8)]
+        hb_surf.set_palette(pal)
         pygame.surfarray.pixels2d(hb_surf)[:] = fitted.T
         gpu_tex = hb_surf
 
@@ -237,7 +257,7 @@ while running:
         (f"Theme:   {theme_name} {'(Inv)' if inverted else ''}", (235, 235, 240)),
         ("--- SYSTEM & GPU ---", accent_col),
         (f"OS:      {os_name[:22]} | {arch}", (235, 235, 240)),
-        (f"CPU:     8-Core AVX2 Pure", (235, 235, 240)),
+        (f"CPU:     8-Core Sliced AA", (235, 235, 240)),
         (f"RAM:     {get_ram_mb()} MB", (235, 235, 240)),
         ("--- AUFLÖSUNG (Klick / 1-6) ---", accent_col),
         ("", (0, 0, 0)),
