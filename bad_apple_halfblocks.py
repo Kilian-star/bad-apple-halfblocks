@@ -101,6 +101,7 @@ clock = pygame.time.Clock()
 running, last_idx, last_cv_frame = True, -1, None
 fps_timer, frames_rendered, live_fps = time.time(), 0, 60.0
 force_redraw, gpu_tex, orig_surf, active_cells = True, None, None, 0
+cpu_pool = ThreadPoolExecutor(max_workers=8)
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
