@@ -281,7 +281,9 @@ while running:
     if not paused:
         if has_audio:
             pos_ms = pygame.mixer.music.get_pos()
-            if pos_ms < 0: break
+            if pos_ms < 0:
+                if last_idx < 10: pos_ms = 0
+                else: break
             cur_sec = pos_ms / 1000.0
         else: cur_sec = time.time() - start_wall - pause_accum
         target_idx = int(cur_sec * fps)
